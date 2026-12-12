@@ -14,6 +14,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import cost_events
+from release_v080 import verify_cargo
 from v080_native_host import NativeHost, task_events
 import v080_model_tasks as tasks
 import v080_metrics as metrics
@@ -62,7 +63,9 @@ def fixture_inventory(root):
     return {path.relative_to(root).as_posix():digest(path) for path in root.rglob('*') if path.is_file()}
 
 
-def verify(config):
+def verify(arm, config):
+    if arm == 'v080':
+        verify_cargo(Path(config['package']), config)
     mappings = ((config['package'],config['sourceSha256']),
                 (str(Path(config['executable']).parents[1]),config['stagedSha256']),
                 (config['home'],config['profileFilesSha256']))
@@ -255,8 +258,8 @@ def main():
     assert args.configs and args.run_root and args.workspace_root, '--configs, private --run-root and --workspace-root are required'
     configs = json.loads(args.configs.read_text(encoding='utf-8'))
     assert set(configs) == set(ARMS)
-    for config in configs.values():
-        verify(config)
+    for arm, config in configs.items():
+        verify(arm, config)
     assert args.resume or not args.report.exists(), 'Keep previous paid results; use a distinct report'
     args.run_root.mkdir(parents=True,exist_ok=True)
     args.workspace_root.mkdir(parents=True,exist_ok=True)
@@ -312,8 +315,8 @@ def main():
             report.update(interrupted=True,stopReason='Native preflight failed before model task')
             save()
             break
-    for config in configs.values():
-        verify(config)
+    for arm, config in configs.items():
+        verify(arm, config)
     assert report['evaluationSha256'] == evaluation_hashes(), 'Evaluation changed during paid run'
     report.update(complete=len(report['reports'])==len(selected),endedAt=time.time())
     save()

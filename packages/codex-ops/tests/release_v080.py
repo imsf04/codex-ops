@@ -16,6 +16,21 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def cargo_hashes(source):
+    root = source.parents[1]
+    manifests = [root / 'Cargo.toml', source / 'rust-kernel/Cargo.toml', root / 'native/Cargo.toml']
+    manifests.extend((root / 'native').glob('*/Cargo.toml'))
+    manifests.extend((root / 'native/crates').glob('*/Cargo.toml'))
+    return {'cargoLockSha256': digest(root / 'Cargo.lock'),
+            'cargoManifestSha256': {p.relative_to(root).as_posix(): digest(p) for p in manifests}}
+
+
+def verify_cargo(source, receipt):
+    current = cargo_hashes(source)
+    require(current['cargoLockSha256'] == receipt['cargoLockSha256'], 'Rust lock changed')
+    require(current['cargoManifestSha256'] == receipt['cargoManifestSha256'], 'Rust manifests changed')
+
+
 def verify_files(base, hashes):
     base = Path(base).resolve()
     for name, expected in hashes.items():
@@ -38,7 +53,7 @@ def _quality(source):
     rust = read(source / 'verification/rust-quality/latest.json')
     require(rust['above6'] == 0 and rust['maximum'] <= 6, 'Rust CRAP gate failed')
     verify_files(source, rust['sourceSha256'])
-    require(digest(source / 'rust-kernel/Cargo.lock') == rust['cargoLockSha256'], 'Rust lock changed')
+    verify_cargo(source, rust)
     require(rust['upstream']['unchanged'], 'Upstream reuse changed after Rust verification')
     verify_files(source.parents[1], rust['upstream']['sourceSha256'])
     return quality, rust
@@ -47,6 +62,7 @@ def _quality(source):
 def _condition(source, costs):
     condition = costs['conditionHashes']['v080']
     require(Path(condition['package']).resolve() == source.resolve(), 'Final trial used a different candidate')
+    verify_cargo(source, condition)
     verify_files(source, condition['sourceSha256'])
     runtime = Path(condition['executable']).parents[1]
     verify_files(runtime, condition['stagedSha256'])

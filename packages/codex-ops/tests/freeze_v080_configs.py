@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from release_v080 import cargo_hashes
 from preflight_v080_profiles import profile as native_profile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +58,7 @@ def freeze(destination=None):
             'sourceSha256':source_hashes(source),'stagedSha256':staged['files'],
             'profileFilesSha256':profile_hashes(home),'nativeHooksVerified':True,'workerObserverVerified':True,
             'preflightReceipt':str(ROOT/'verification'/('v080-profile-'+version+'.json'))}
+    configs['v080'].update(cargo_hashes(Path(configs['v080']['package'])))
     destination = destination or ROOT/'verification/v080-native-configs.json'
     assert not destination.exists(), 'Use a separately named frozen candidate report'
     destination.write_text(json.dumps(configs,indent=2),encoding='utf-8')

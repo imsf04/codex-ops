@@ -53,19 +53,17 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            native/target
-            packages/codex-ops/rust-kernel/target
-          key: codex-ops-portable-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/Cargo.lock', 'packages/codex-ops/rust-kernel/Cargo.lock') }}
+            target
+          key: codex-ops-portable-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
       - name: Build and test native components
         shell: bash
         run: |
-          cargo test --workspace --locked --manifest-path ../../native/Cargo.toml
-          cargo build --locked --release --manifest-path ../../native/Cargo.toml --bin dsh-ops-worker
-          cargo test --locked --manifest-path rust-kernel/Cargo.toml
-          cargo build --locked --release --manifest-path rust-kernel/Cargo.toml
+          cargo test --workspace --locked
+          cargo build --release --locked -p dsh-ops-core --bin dsh-ops-worker
+          cargo build --release --locked -p codex-ops-kernel --bin codex-ops-kernel
       - name: Stage native components
         run: >-
-          python -c "import os, pathlib, shutil; ext = '.exe' if os.name == 'nt' else ''; dest = pathlib.Path('bin'); dest.mkdir(exist_ok=True); shutil.copy2(pathlib.Path('../../native/target/release') / ('dsh-ops-worker' + ext), dest); shutil.copy2(pathlib.Path('rust-kernel/target/release') / ('codex-ops-kernel' + ext), dest)"
+          python -c "import os, pathlib, shutil; ext = '.exe' if os.name == 'nt' else ''; dest = pathlib.Path('bin'); dest.mkdir(exist_ok=True); shutil.copy2(pathlib.Path('../../target/release') / ('dsh-ops-worker' + ext), dest); shutil.copy2(pathlib.Path('../../target/release') / ('codex-ops-kernel' + ext), dest)"
       - name: Build Windows launcher
         if: runner.os == 'Windows'
         run: rustc --edition 2024 -O runtime_bridge/shim.rs -o bin/codex-ops-cli.exe
