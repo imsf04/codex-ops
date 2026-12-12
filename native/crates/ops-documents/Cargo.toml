@@ -12,6 +12,6 @@ ops-files = { path = "../ops-files" }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 sha2.workspace = true
-zip = { version = "=9.0.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.7.3", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 quick-xml = { version = "=0.42.0", default-features = false }
 flate2 = { version = "=1.1.10", default-features = false, features = ["zlib-rs"] }
