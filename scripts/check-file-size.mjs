@@ -11,7 +11,7 @@
  * WHAT COUNTS AS CODE. A file whose extension is in {@link CODE_EXTENSIONS} and
  * which is tracked by git. Prose (markdown), data (JSON), the lockfile, and
  * generated or vendored trees are out of scope: their length is not a design
- * decision this repository makes, and the lockfile and `native/target` are not
+ * decision this repository makes, and the lockfile and `target` are not
  * even written by hand.
  *
  * IT READS THE TREE, NOT A LIST. The file set comes from `git ls-files`, so a
@@ -47,14 +47,14 @@ const CODE_EXTENSIONS = new Set([
 ])
 
 /**
- * Directory prefixes whose files are never hand-written source. `native/target`
+ * Directory prefixes whose files are never hand-written source. `target`
  * is Cargo's build directory, `runtime` is staged output, `licenses` and
  * `docs` are prose and third-party text, `node_modules` is installed rather
  * than committed, and `dist` is release output.
  */
 const SKIPPED_PREFIXES = Object.freeze([
   'node_modules/',
-  'native/target/',
+  'target/',
   'runtime/',
   'licenses/',
   'docs/',

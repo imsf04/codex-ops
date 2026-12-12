@@ -35,6 +35,18 @@ The current plugin's contracts are in [its README](packages/codex-ops/README.md)
   Link the issue, name changed scope and include actual validation counts in the PR.
 - Preserve pushed history. Merge only with maintainer authorization and passing required checks.
 
+## Dependency maintenance
+
+- Use Cargo at the repository root with one lockfile. Keep shared requirements in
+  the workspace and member features, dependency kinds and target conditions local.
+- Require a security, correctness, compatibility or functional benefit for each update.
+- Dependabot proposes routine updates. Review Cargo compatibility, including 0.x.
+- Keep cap-std and cap-fs-ext compatible across all users in one update.
+- For breaking or high-risk changes, review upstream releases, APIs, MSRV,
+  advisories, licenses and sources before migrating and testing affected users.
+- Use targeted Cargo updates. Preserve justified exact pins and the new dependency rule.
+- Keep one reversible intent per PR. No auto-merge. Ask before any policy exception.
+
 ## Environment
 
 Use PowerShell for Windows Git and npm commands. When testing through WSL, set

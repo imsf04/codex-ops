@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 import lizard
+from release_v080 import cargo_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
 CRATE = ROOT / 'rust-kernel'
@@ -148,7 +149,7 @@ def report(sources, export, lcov):
                 'functions': len(rows), 'maximum': rows[0]['crap'], 'above6': sum(row['crap'] > 6 for row in rows),
                 'sourceSha256': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
                 'rows': rows, 'evidence': str(REPORT), 'tests': test_counts(), 'upstream': provenance(),
-                'cargoLockSha256': hashlib.sha256((CRATE / 'Cargo.lock').read_bytes()).hexdigest()}
+                **cargo_hashes(ROOT)}
     (REPORT / 'crap.json').write_text(json.dumps(document, indent=2), encoding='utf-8')
     (REPORT.parent / 'latest.json').write_text(json.dumps(document, indent=2), encoding='utf-8')
     print(json.dumps({k: v for k, v in document.items() if k not in ('rows','sourceSha256','upstream')}, ensure_ascii=False))

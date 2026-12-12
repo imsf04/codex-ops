@@ -7,6 +7,9 @@ this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+- Share one Cargo workspace and lockfile across the worker and kernel without changing dependency versions. Group routine cap updates and apply a seven-day cooldown to Cargo version updates.
+- Worker 与内核共用根 Cargo 工作区和锁文件，依赖版本不变。常规 cap 更新分组处理，Cargo 常规版本更新等待七天。
+
 - Identify imsf04 as the current project's sole maintainer and plugin author; preserve upstream copyright and historical commit attribution.
 - 将 imsf04 标明为当前项目的唯一维护者和插件作者；保留上游版权及历史提交署名。
 

@@ -6,12 +6,30 @@ updates:
       interval: weekly
     open-pull-requests-limit: 3
   - package-ecosystem: cargo
-    directory: /native
+    directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
-  - package-ecosystem: cargo
-    directory: /packages/codex-ops/rust-kernel
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 7
+    groups:
+      cap-filesystem:
+        applies-to: version-updates
+        patterns: ["cap-std", "cap-fs-ext"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # A minor bump can break compatibility for a 0.x requirement.
+      - dependency-name: "fs2"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "quick-xml"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "sha2"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "winapi"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "windows-permissions"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "windows-sys"
+        update-types: ["version-update:semver-minor"]

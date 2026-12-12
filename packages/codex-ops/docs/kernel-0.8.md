@@ -41,8 +41,8 @@ MCP 命令执行器。`CODEX_OPS_KERNEL` 可以显式选择调查内核。
 From the candidate root / 在候选目录执行：
 
 ```powershell
-cargo build --release --locked --offline --manifest-path rust-kernel/Cargo.toml
-Copy-Item -LiteralPath rust-kernel/target/release/codex-ops-kernel.exe -Destination bin/codex-ops-kernel.exe
+cargo build --release --locked --offline -p codex-ops-kernel --bin codex-ops-kernel
+Copy-Item -LiteralPath ../../target/release/codex-ops-kernel.exe -Destination bin/codex-ops-kernel.exe
 ..\codex-ops\.venv\Scripts\python.exe tests/measure_v080_rust.py
 ..\codex-ops\.venv\Scripts\python.exe tests/profile_v080_kernel.py
 ```
@@ -54,17 +54,24 @@ is not claimed. It measures all 40 functions written in this crate's production 
 unchanged upstream crates and the pre-existing launcher shim are explicitly outside this
 new-source score, rather than being assigned the Python score.
 
-The current receipt has 10 Rust unit tests and eight Python/native integration tests,
+The original 0.8 receipt has 10 Rust unit tests and eight Python/native integration tests,
 maximum CRAP approximately 5.0043, zero above six. Tests include actual deadline exit,
 subprocess termination, path/credential denial, mixed errors, output-budget omissions,
 intent-specific source selection and real parallel-batch chat attribution. The receipt
 contains source hashes, the Cargo lock hash and unchanged upstream commit/file hashes.
 
-质量脚本使用与 Rust 编译器匹配的 LLVM 实际插桩结果及 Lizard 复杂度；CRAP 取行覆盖和
+原版 0.8 的质量脚本使用与 Rust 编译器匹配的 LLVM 实际插桩结果及 Lizard 复杂度；CRAP 取行覆盖和
 代码区域覆盖两者中的较低比例。不把该结果称为分支或 MC/DC 覆盖。新内核生产代码的
 40 个函数全部计分，最高约 5.0043，没有超过 6。上游依赖与已有启动器保留独立范围说明。
 10 项 Rust 单元测试和 8 项 Python/原生集成测试覆盖真实超时、子进程终止、权限、输出
 预算、调查意图和并行调用归因。来源、锁文件与未改动上游的哈希均记录在验收文件中。
+
+New candidate measurements bind the root Cargo.lock and all workspace manifests.
+Native provenance still requires a clean native tree at the recorded commit.
+The original measurements above apply only to the original candidate.
+
+新候选的测量记录绑定根 Cargo.lock 与工作区全部清单。Native 来源验证仍要求
+native 目录与记录的提交一致。上述原始测量结果仅适用于当时的候选版本。
 
 ## Measurements and sources / 测量与来源
 

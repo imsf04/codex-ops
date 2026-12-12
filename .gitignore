@@ -13,7 +13,7 @@ service-account*.json
 
 # Native worker build output and local audit stores
 runtime/
-native/target/
+/target/
 .dsh-ops/
 
 # Dependencies

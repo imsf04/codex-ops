@@ -13,9 +13,9 @@ name = "dsh-ops-worker"
 path = "src/main.rs"
 
 [dependencies]
-cap-std = "3.4"
-cap-fs-ext = "3.4"
-serde_json = "1.0"
+cap-std.workspace = true
+cap-fs-ext.workspace = true
+serde_json.workspace = true
 ops-protocol = { path = "crates/ops-protocol" }
 ops-files = { path = "crates/ops-files" }
 ops-documents = { path = "crates/ops-documents" }
@@ -25,7 +25,3 @@ ops-batch = { path = "crates/ops-batch" }
 
 [lints.rust]
 unsafe_code = "forbid"
-
-[workspace]
-members = ["windows-metadata", "darwin-metadata", "crates/*"]
-resolver = "3"
